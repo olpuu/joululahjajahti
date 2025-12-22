@@ -18,13 +18,13 @@ h1 {
   color: #ffd700;
   text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
   margin-bottom: 10px;
-  font-size: 2.2em;
+  font-size: 1.8em;
 }
 
 .snowflake { color: #fff; }
 
 .subtitle {
-  color: #c41e3a;
+  color: #ffd700;
   font-size: 1.1em;
   margin-bottom: 30px;
 }
@@ -80,6 +80,8 @@ h1 {
   justify-content: center;
   gap: 5px;
   margin: 20px 0;
+  padding: 0 15px;
+  overflow-x: auto;
 }
 
 .row-hints {
@@ -268,7 +270,7 @@ h1 {
 }
 
 .message { margin: 15px 0; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; }
-.message.error { border: 2px solid #ff6b6b; }
+.message.error { border: 2px solid #ffd700; }
 .message.hint { border: 2px solid #ffd700; }
 
 .attempts { color: #ffd700; margin: 10px 0; font-size: 1.1em; }
