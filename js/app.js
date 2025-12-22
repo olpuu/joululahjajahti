@@ -72,7 +72,7 @@ function checkNonogram() {
       <div class="success">
         <p>🎄 Oikein meni! 🎄</p>
         <p>Sinun koodisi on:</p>
-        <div class="code-reveal">TÄHTI</div>
+        <div class="code-reveal">MISSA</div>
         <p>Muista tämä ja kerro muille, kun kaikki ovat ratkaisseet arvoituksensa!</p>
       </div>`;
   } else {
@@ -85,12 +85,12 @@ function checkCipher() {
   const answer = document.getElementById('cipher-answer').value.trim().toUpperCase();
   const result = document.getElementById('pietu-result');
 
-  if (answer === 'POLKU') {
+  if (answer === 'MEIDAN') {
     result.innerHTML = `
       <div class="success">
         <p>⭐ Loistavaa työtä! ⭐</p>
         <p>Sinun koodisi on:</p>
-        <div class="code-reveal">POLKU</div>
+        <div class="code-reveal">MEIDAN</div>
         <p>Muista tämä ja kerro muille, kun kaikki ovat ratkaisseet arvoituksensa!</p>
       </div>`;
   } else if (answer === '') {
@@ -191,7 +191,7 @@ function submitGuess() {
       <div class="success">
         <p>🎁 Mahtavaa! Ratkaisit koodin! 🎁</p>
         <p>Sinun koodisi on:</p>
-        <div class="code-reveal">LAHJA</div>
+        <div class="code-reveal">LAHJAT</div>
         <p>Muista tämä ja kerro muille, kun kaikki ovat ratkaisseet arvoituksensa!</p>
       </div>`;
     return;
@@ -227,15 +227,15 @@ function checkFinalCode() {
   const code3 = document.getElementById('code3').value.trim().toUpperCase();
   const result = document.getElementById('final-result');
 
-  if (code1 === 'TÄHTI' && code2 === 'POLKU' && code3 === 'LAHJA') {
+  if (code1 === 'MISSA' && code2 === 'MEIDAN' && code3 === 'LAHJAT') {
     result.innerHTML = `
       <div class="success" style="margin-top: 30px;">
         <p>🎄✨ ONNEKSI OLKOON! ✨🎄</p>
         <p>Ratkoitte kaikki arvoitukset!</p>
         <p style="margin-top: 20px;">Seuraava vihje löytyy osoitteesta:</p>
         <div class="code-reveal" style="font-size: 1.4em; word-break: break-all;">
-          <a href="https://example.com/tahti-polku-lahja" target="_blank" style="color: #ffd700;">
-            example.com/tahti-polku-lahja
+          <a href="https://tinyurl.com/missa-meidan-lahjat" target="_blank" style="color: #ffd700;">
+            tinyurl.com/missa-meidan-lahjat
           </a>
         </div>
       </div>`;
