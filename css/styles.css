@@ -76,12 +76,16 @@ h1 {
 
 /* Nonogram styles */
 .nonogram-container {
-  display: flex;
-  justify-content: center;
+  display: inline-flex;
   gap: 5px;
   margin: 20px 0;
   padding: 0 15px;
+}
+
+.nonogram-wrapper {
+  width: 100%;
   overflow-x: auto;
+  text-align: center;
 }
 
 .row-hints {
