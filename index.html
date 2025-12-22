@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jouluarvoitus</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Name Selection Screen -->
+    <div id="select-screen" class="screen active">
+      <h1><span class="snowflake">❄️</span> Jouluarvoitus <span class="snowflake">❄️</span></h1>
+      <p class="subtitle">🎄 Ratkaise arvoitus ja löydä seuraava vihje! 🎄</p>
+
+      <p class="select-prompt">Valitse nimesi:</p>
+
+      <button class="name-btn" onclick="showPuzzle('oskari')">🎀 Oskari</button>
+      <button class="name-btn" onclick="showPuzzle('pietu')">⭐ Pietu</button>
+      <button class="name-btn" onclick="showPuzzle('aarni')">🎁 Aarni</button>
+
+      <div class="final-section">
+        <p class="final-section-text">Kaikki arvoitukset ratkaistu?</p>
+        <button class="name-btn name-btn--final" onclick="showPuzzle('final')">🔓 Yhdistä koodit</button>
+      </div>
+    </div>
+
+    <!-- Oskari: Nonogram -->
+    <div id="oskari-screen" class="screen">
+      <h1>🎀 Oskarin arvoitus</h1>
+      <p class="subtitle">Nonogrammi</p>
+
+      <div class="instructions">
+        <p><strong>Ohjeet:</strong> Täytä ruudukko vihjeiden perusteella. Numerot kertovat, kuinka monta ruutua rivillä/sarakkeessa on täytettynä peräkkäin. Jos lukuja on useampi, niiden välissä on vähintään yksi tyhjä ruutu.</p>
+        <p class="instructions-note">Klikkaa ruutua täyttääksesi sen. Kun kuva on valmis, saat koodin!</p>
+      </div>
+
+      <div class="nonogram-container">
+        <div class="row-hints">
+          <div class="row-hint">2</div>
+          <div class="row-hint">4</div>
+          <div class="row-hint">2</div>
+          <div class="row-hint">6</div>
+          <div class="row-hint">4</div>
+          <div class="row-hint">8</div>
+          <div class="row-hint">10</div>
+          <div class="row-hint">2</div>
+          <div class="row-hint">2</div>
+          <div class="row-hint">4</div>
+        </div>
+        <div class="grid-section">
+          <div class="col-hints">
+            <div class="col-hint">1</div>
+            <div class="col-hint">2</div>
+            <div class="col-hint">1<br>2</div>
+            <div class="col-hint">1<br>4<br>1</div>
+            <div class="col-hint">10</div>
+            <div class="col-hint">10</div>
+            <div class="col-hint">1<br>4<br>1</div>
+            <div class="col-hint">1<br>2</div>
+            <div class="col-hint">2</div>
+            <div class="col-hint">1</div>
+          </div>
+          <div class="grid" id="nonogram-grid"></div>
+        </div>
+      </div>
+
+      <button class="game-btn" onclick="checkNonogram()">Tarkista</button>
+      <button class="game-btn" onclick="resetNonogram()">Tyhjennä</button>
+
+      <div id="oskari-result"></div>
+      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+    </div>
+
+    <!-- Pietu: Cipher -->
+    <div id="pietu-screen" class="screen">
+      <h1>⭐ Pietun arvoitus</h1>
+      <p class="subtitle">Salakirjoitus</p>
+
+      <div class="instructions">
+        <p><strong>Ohjeet:</strong> Tämä viesti on salattu Caesar-salakirjoituksella. Jokainen kirjain on siirretty aakkosissa eteenpäin.</p>
+        <p class="instructions-note">Selvitä alkuperäinen viesti! Vastaus on yksi sana.</p>
+      </div>
+
+      <div class="cipher-text">SRONX</div>
+
+      <div class="hint-table">
+        <div>Vihje: Siirtymä on 3</div>
+        <div class="hint-table-header">A → D</div>
+        <div>B → E</div>
+        <div>C → F</div>
+        <div>... ja niin edelleen</div>
+      </div>
+
+      <p class="cipher-question">Mikä on salattu sana?</p>
+      <input type="text" class="cipher-input" id="cipher-answer" placeholder="Kirjoita vastaus..." onkeyup="if(event.key==='Enter')checkCipher()">
+      <br>
+      <button class="game-btn" onclick="checkCipher()">Tarkista</button>
+
+      <div id="pietu-result"></div>
+      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+    </div>
+
+    <!-- Aarni: Mastermind -->
+    <div id="aarni-screen" class="screen">
+      <h1>🎁 Aarnin arvoitus</h1>
+      <p class="subtitle">Värikoodi</p>
+
+      <div class="instructions">
+        <p><strong>Ohjeet:</strong> Arvaa oikea 4 värin yhdistelmä!</p>
+        <p class="instructions-note">
+          <span class="feedback-correct">●</span> Vihreä pallo = oikea väri oikealla paikalla<br>
+          <span class="feedback-misplaced">●</span> Keltainen pallo = oikea väri väärällä paikalla
+        </p>
+      </div>
+
+      <p>Valitse väri ja klikkaa paikkaa:</p>
+      <div class="color-palette">
+        <button class="color-btn color-btn--red" onclick="selectColor('#c41e3a')" title="Punainen"></button>
+        <button class="color-btn color-btn--green" onclick="selectColor('#1a472a')" title="Vihreä"></button>
+        <button class="color-btn color-btn--gold" onclick="selectColor('#ffd700')" title="Kulta"></button>
+        <button class="color-btn color-btn--blue" onclick="selectColor('#1e90ff')" title="Sininen"></button>
+        <button class="color-btn color-btn--white" onclick="selectColor('#ffffff')" title="Valkoinen"></button>
+      </div>
+
+      <div id="guesses-container"></div>
+
+      <div class="guess-row" id="current-guess">
+        <div class="guess-slot" onclick="setSlot(0)"></div>
+        <div class="guess-slot" onclick="setSlot(1)"></div>
+        <div class="guess-slot" onclick="setSlot(2)"></div>
+        <div class="guess-slot" onclick="setSlot(3)"></div>
+      </div>
+
+      <p class="attempts">Arvauksia jäljellä: <span id="attempts-left">8</span></p>
+
+      <button class="game-btn" onclick="submitGuess()">Arvaa</button>
+      <button class="game-btn" onclick="resetMastermind()">Aloita alusta</button>
+
+      <div id="aarni-result"></div>
+      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+    </div>
+
+    <!-- Final: Combine codes -->
+    <div id="final-screen" class="screen">
+      <h1>🔓 Yhdistä koodit</h1>
+      <p class="subtitle">Syöttäkää kaikki kolme koodia</p>
+
+      <div class="instructions">
+        <p>Jokainen arvoitus paljasti yhden koodin. Syöttäkää ne alle oikeassa järjestyksessä!</p>
+      </div>
+
+      <div class="code-input-group">
+        <p>🎀 Oskarin koodi:</p>
+        <input type="text" class="cipher-input" id="code1" placeholder="Ensimmäinen koodi">
+      </div>
+
+      <div class="code-input-group">
+        <p>⭐ Pietun koodi:</p>
+        <input type="text" class="cipher-input" id="code2" placeholder="Toinen koodi">
+      </div>
+
+      <div class="code-input-group">
+        <p>🎁 Aarnin koodi:</p>
+        <input type="text" class="cipher-input" id="code3" placeholder="Kolmas koodi">
+      </div>
+
+      <button class="game-btn" onclick="checkFinalCode()">🎄 Avaa vihje! 🎄</button>
+
+      <div id="final-result"></div>
+      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
