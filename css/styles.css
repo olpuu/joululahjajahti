@@ -171,67 +171,64 @@ h1 {
 /* Nonogram styles */
 .nonogram-container {
   display: inline-flex;
-  gap: 5px;
+  gap: 2px;
   margin: 20px 0;
-  padding: 0 15px;
 }
 
 .nonogram-wrapper {
   width: 100%;
-  overflow-x: auto;
   text-align: center;
 }
 
 .row-hints {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   justify-content: flex-end;
-  padding-bottom: 5px;
 }
 
 .row-hint {
-  height: 32px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 8px;
+  padding-right: 4px;
   font-weight: bold;
-  font-size: 0.95em;
+  font-size: 0.75em;
 }
 
 .grid-section {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
 }
 
 .col-hints {
   display: flex;
-  gap: 2px;
+  gap: 1px;
   justify-content: center;
 }
 
 .col-hint {
-  width: 32px;
+  width: 26px;
   text-align: center;
   font-weight: bold;
-  font-size: 0.85em;
+  font-size: 0.65em;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(10, 32px);
-  gap: 2px;
+  grid-template-columns: repeat(10, 26px);
+  gap: 1px;
 }
 
 .cell {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   background: #fff;
   border: 1px solid #333;
   cursor: pointer;
