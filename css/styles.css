@@ -19,6 +19,18 @@ h1 {
   text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
   margin-bottom: 10px;
   font-size: 1.8em;
+  animation: fadeInDown 0.5s ease-out;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .snowflake { color: #fff; }
@@ -46,6 +58,22 @@ h1 {
   cursor: pointer;
   transition: all 0.3s;
   font-weight: bold;
+  animation: slideInUp 0.6s ease-out backwards;
+}
+
+.name-btn:nth-child(1) { animation-delay: 0.1s; }
+.name-btn:nth-child(2) { animation-delay: 0.2s; }
+.name-btn:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .name-btn:hover {
@@ -288,6 +316,12 @@ h1 {
   margin-top: 50px;
   padding-top: 30px;
   border-top: 2px dashed #ffd700;
+  animation: fadeIn 0.8s ease-out 0.5s backwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .final-section-text {
