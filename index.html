@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Joululahjajahti</title>
   <meta name="theme-color" content="#c4202c">
-  <link rel="stylesheet" href="css/styles.css?20261223">
+  <link rel="stylesheet" href="css/styles.css?20261223c">
 </head>
 <body>
   <!-- Etusivu -->
@@ -21,47 +21,59 @@
     <div class="knit" aria-hidden="true"></div>
   </main>
 
-  <!-- Konsta: liukas lampi -->
+  <!-- Konsta: oikukas kone -->
   <main id="konsta" class="screen" hidden>
     <div class="wrap">
       <a class="back" href="#koti">Takaisin sukille</a>
-      <h1>Konstan liukas lampi</h1>
-      <p class="lead">Poro liukuu jäällä, kunnes törmää kuuseen tai lammen reunaan. Kerää kaikki lahjat ja liu'u sitten rekeen.</p>
+      <h1>Konstan oikukas kone</h1>
+      <p class="lead">Pukin lahjakone hyväksyy vain rivit, jotka noudattavat sen salaista sääntöä. Kokeile erilaisia rivejä ja päättele, mikä sääntö on.</p>
       <div class="play">
-        <p class="status"><span id="ice-level"></span><span id="ice-gifts"></span></p>
-        <div id="ice" class="ice" tabindex="0" role="application" aria-label="Jäinen lampi. Liikuta poroa nuolinäppäimillä."></div>
-        <p class="hint">Pyyhkäise lampea tai käytä nuolia.</p>
-        <div class="pad">
-          <button data-dir="0" aria-label="Ylös"></button>
-          <button data-dir="3" aria-label="Vasemmalle"></button>
-          <button data-dir="2" aria-label="Alas"></button>
-          <button data-dir="1" aria-label="Oikealle"></button>
+        <p class="status"><span id="machine-level"></span><span id="machine-tries"></span></p>
+        <div id="lab">
+          <div id="machine" class="machine">
+            <p id="machine-says" aria-live="polite"></p>
+            <div id="machine-row" class="slots"></div>
+            <button class="btn big" id="machine-run">Käynnistä kone</button>
+          </div>
+          <div class="shelves">
+            <div><h2>Kelpasi</h2><ul id="shelf-ok"></ul></div>
+            <div><h2>Hylättiin</h2><ul id="shelf-no"></ul></div>
+          </div>
+          <p id="machine-hint-text" class="msg" aria-live="polite"></p>
+          <div class="row">
+            <button class="btn" id="exam-start">Tiedän säännön!</button>
+            <button class="btn alt" id="machine-hint">Vihje</button>
+          </div>
         </div>
-        <div class="row">
-          <button class="btn alt" id="ice-undo">Peru siirto</button>
-          <button class="btn alt" id="ice-reset">Alusta</button>
-          <button class="btn alt" id="ice-hint">Vihje</button>
+        <div id="exam" class="exam" hidden>
+          <h2>Mitä kone sanoo?</h2>
+          <p>Ennusta kaikki kuusi oikein, niin kone uskoo sinun tietävän säännön.</p>
+          <ul id="exam-rows"></ul>
+          <div class="row">
+            <button class="btn" id="exam-check">Tarkista</button>
+            <button class="btn alt" id="exam-back">Takaisin koneelle</button>
+          </div>
         </div>
       </div>
       <div class="result" aria-live="polite"></div>
     </div>
   </main>
 
-  <!-- Peetu: valot sekaisin -->
+  <!-- Peetu: salakirje -->
   <main id="peetu" class="screen" hidden>
     <div class="wrap">
       <a class="back" href="#koti">Takaisin sukille</a>
-      <h1>Peetun valot sekaisin</h1>
-      <p class="lead" id="lights-lead"></p>
+      <h1>Peetun salakirje</h1>
+      <p class="lead">Tontut kirjoittavat salaa. Jokainen merkki tarkoittaa yhtä kirjainta, ja sama merkki on aina sama kirjain. Valitse merkki ja arvaa sen kirjain.</p>
       <div class="play">
-        <p class="status"><span id="lights-level"></span><span id="lights-count"></span></p>
-        <div id="lights" class="lights"></div>
-        <div class="row"><button class="btn alt" id="lights-hint">Vihje</button></div>
-      </div>
-      <div id="word" class="word" hidden>
-        <div id="word-slots" class="tiles"></div>
-        <div id="word-pool" class="tiles"></div>
-        <p id="word-msg" class="hint" aria-live="polite"></p>
+        <p class="status"><span id="letter-level"></span><span id="letter-count"></span></p>
+        <div id="letter" class="letter"></div>
+        <p id="letter-msg" class="msg" aria-live="polite"></p>
+        <div id="keys" class="keys"></div>
+        <div class="row">
+          <button class="btn alt" id="letter-erase">Pyyhi</button>
+          <button class="btn alt" id="letter-hint">Vihje: avaa yksi kirjain</button>
+        </div>
       </div>
       <div class="result" aria-live="polite"></div>
     </div>
@@ -110,11 +122,11 @@
   <div id="snow" aria-hidden="true"></div>
   <div id="confetti" aria-hidden="true"></div>
 
-  <script src="js/art.js?20261223"></script>
-  <script src="js/app.js?20261223"></script>
-  <script src="js/konsta.js?20261223"></script>
-  <script src="js/peetu.js?20261223"></script>
-  <script src="js/joona.js?20261223"></script>
+  <script src="js/art.js?20261223c"></script>
+  <script src="js/app.js?20261223c"></script>
+  <script src="js/konsta.js?20261223c"></script>
+  <script src="js/peetu.js?20261223c"></script>
+  <script src="js/joona.js?20261223c"></script>
   <script>route();</script>
 </body>
 </html>

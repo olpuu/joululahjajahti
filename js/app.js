@@ -1,19 +1,19 @@
 // ---------------------------------------------------------------------------
 // ASETUKSET: vaihda sanat ja viimeinen vihje tästä.
-// Peetun sanassa on oltava kuusi eri kirjainta, koska niistä tehdään valot.
+// Peetun sana päättää salakirjeen lauseen "Ne ovat ...", joten sen on sovittava siihen.
 // ---------------------------------------------------------------------------
 const WORDS = { konsta: 'MISSÄ', peetu: 'MEIDÄN', joona: 'LAHJAT' };
 const FINAL_URL = 'https://tinyurl.com/missa-meidan-lahjat';
 
 const PLAYERS = [
-  { id: 'konsta', name: 'Konsta', game: 'Liukas lampi' },
-  { id: 'peetu', name: 'Peetu', game: 'Valot sekaisin' },
+  { id: 'konsta', name: 'Konsta', game: 'Oikukas kone' },
+  { id: 'peetu', name: 'Peetu', game: 'Salakirje' },
   { id: 'joona', name: 'Joona', game: 'Tonttuetsivä' }
 ];
 const $ = id => document.getElementById(id);
 
 // Eteneminen säilyy, vaikka sivun lataisi uudelleen
-const STORE = 'lahjajahti-2026';
+const STORE = 'lahjajahti-2026c';
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { /* selain ei salli tallennusta */ }
 function save() {
@@ -45,7 +45,7 @@ function openGame(id) {
 }
 
 // Kutsutaan, kun taso on ratkaistu
-function levelDone(id, text) {
+function levelDone(id, text, detail = '') {
   setLevel(id, levelOf(id) + 1);
   confetti();
   if (levelOf(id) >= games[id].levels) {
@@ -53,7 +53,7 @@ function levelDone(id, text) {
     showWord(id);
   } else {
     const result = $(id).querySelector('.result');
-    result.innerHTML = `<div class="reveal"><h2>${text}</h2><button class="btn">Jatka</button></div>`;
+    result.innerHTML = `<div class="reveal"><h2>${text}</h2>${detail && `<p>${detail}</p>`}<button class="btn">Jatka</button></div>`;
     result.querySelector('button').onclick = () => { openGame(id); scrollTo(0, 0); };
     result.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }

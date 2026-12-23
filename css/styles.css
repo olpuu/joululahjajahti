@@ -47,40 +47,45 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
 .sock:hover svg { transform: translateY(4px); }
 @keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
 
-/* Konsta: lampi */
-.ice { position: relative; width: 100%; max-width: 460px; aspect-ratio: 1; margin: 0 auto; border: 10px solid #fff; border-radius: 26px; background: linear-gradient(160deg, #8fd0ea, #5fb2d8); touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; box-shadow: 0 6px 0 #9cc9da; }
-.ice > * { position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n)); }
-.ice svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.ice .cell { border: 1px solid #ffffff3d; }
-.ice .gift { transition: opacity .15s; }
-.ice .gift.got { opacity: 0; }
-.ice .deer { transition: transform linear; z-index: 2; }
-.ice .deer.left svg { transform: scaleX(-1); }
-.ice .sled.wait { opacity: .5; }
-.pad { display: grid; grid-template: ". u ." 54px "l d r" 54px / 64px 64px 64px; gap: 6px; justify-content: center; }
-.pad button { border: 0; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 #9cc9da; display: grid; place-items: center; }
-.pad button::before { content: ""; border: 10px solid transparent; border-bottom: 15px solid #0c2f45; border-top: 0; }
-.pad [data-dir="0"] { grid-area: u; }
-.pad [data-dir="1"] { grid-area: r; } .pad [data-dir="1"]::before { transform: rotate(90deg); }
-.pad [data-dir="2"] { grid-area: d; } .pad [data-dir="2"]::before { transform: rotate(180deg); }
-.pad [data-dir="3"] { grid-area: l; } .pad [data-dir="3"]::before { transform: rotate(-90deg); }
-.pad button.tip { background: var(--sun); }
+/* Konsta: kone */
+.machine { position: relative; max-width: 460px; margin: 34px auto 0; padding: 16px 14px 20px; border-radius: 28px 28px 16px 16px; background: var(--red); color: #fff; box-shadow: inset 0 -12px 0 var(--deep), 0 8px 0 #7fb3c8; }
+.machine::before { content: ""; position: absolute; left: 50%; top: -26px; width: 44px; height: 32px; margin-left: -22px; border-radius: 22px 22px 0 0; background: #5d7f8f; border: 4px solid #fff; border-bottom: 0; }
+.machine.ok::before { background: #5fdc6b; box-shadow: 0 0 0 10px #5fdc6b55; }
+.machine.no::before { background: #ff9d2e; box-shadow: 0 0 0 10px #ff9d2e55; }
+.machine p { margin: 0 0 12px; font: 800 22px/1.2 Grandstander, sans-serif; min-height: 1.2em; }
+.machine .btn { background: var(--sun); color: var(--ink); margin-bottom: 6px; }
+.machine.rumble { animation: shake .4s; }
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.slots button { aspect-ratio: 1; border: 0; padding: 10%; border-radius: 16px; background: #fff; box-shadow: inset 0 5px 0 #c9dbe3; }
+.slots svg { display: block; width: 100%; height: 100%; }
+.shelves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 460px; margin: 26px auto 0; }
+.shelves h2 { font-size: 20px; }
+.shelves ul, .exam ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.shelves li { display: flex; justify-content: center; gap: 4px; padding: 6px; border-radius: 10px; background: #fff; }
+.shelves li.new { outline: 3px solid var(--fg); }
+.shelves svg, .exam svg { width: 28px; height: 28px; flex: none; }
+.exam { max-width: 460px; margin: 0 auto; }
+.exam > p { margin: 8px 0 14px; }
+.exam li { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 14px; background: #fff; }
+.exam li span { display: flex; gap: 3px; margin-right: auto; }
+.exam li button { min-height: 44px; padding: 6px 10px; border: 2px solid #9cc0cf; border-radius: 10px; background: #fff; font-size: 15px; font-weight: 700; }
+.exam li button[aria-pressed="true"] { background: #0c2f45; border-color: #0c2f45; color: #fff; }
 
-/* Peetu: valot */
-.lights { display: grid; gap: 3px; margin: 0 auto; padding: 8px; background: #082820; border-radius: 20px; }
-.lights button { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; background: #174f43; overflow: hidden; }
-.lights button svg { width: 100%; height: 100%; display: block; transition: transform .18s; }
-.lights .wire { stroke: #7fa79c; stroke-width: 11; stroke-linecap: round; fill: none; }
-.lights .on .wire { stroke: var(--sun); }
-.lights b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 clamp(20px, 6vw, 28px)/1 Grandstander, sans-serif; padding-top: .15em; color: transparent; }
-.lights .on b { color: #3a2500; }
-.lights .bulb { fill: #45776b; stroke: #7fa79c; stroke-width: 3; }
-.lights .on .bulb { fill: var(--c); stroke: #fff; }
-.lights .plug { fill: #e2412f; stroke: #fff; stroke-width: 4; }
-.lights button.tip { outline: 3px solid #fff; outline-offset: -3px; }
-.tiles { display: flex; justify-content: center; gap: 6px; margin: 14px 0; min-height: 56px; }
-.tiles button { width: 52px; height: 56px; padding: 6px 0 0; border: 0; border-radius: 12px; font: 800 28px/1 Grandstander, sans-serif; background: var(--sun); color: #3a2500; }
-.tiles button.empty { background: #082820; box-shadow: inset 0 0 0 2px #7fa79c; }
+/* Peetu: salakirje */
+.letter { --cell: min(30px, 8vw); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; padding: 20px 8px; background: #fff; color: var(--pine); border-radius: 6px; box-shadow: 0 6px 0 #082820; }
+.letter .w { display: flex; }
+.letter button { width: var(--cell); padding: 4px 2px 0; border: 0; border-radius: 6px; background: none; }
+.letter svg { display: block; width: 100%; max-width: 24px; margin: 0 auto; }
+.letter svg svg { width: 12px; }
+.letter b { display: block; height: 28px; margin: 3px 1px 0; border-bottom: 2px solid #9db8b1; font: 800 23px/30px Grandstander, sans-serif; color: var(--red); }
+.letter .given b { color: var(--pine); }
+.letter .picked { background: var(--sun); }
+.letter i { align-self: end; font: 800 23px/30px Grandstander, sans-serif; }
+/* Näppäimet pysyvät näkyvissä, vaikka kirje on pitkä */
+.keys { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; max-width: 476px; margin: 0 auto; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--pine); }
+.keys button { min-height: 46px; padding: 4px 0 0; border: 0; border-radius: 10px; background: #fff; color: var(--ink); font: 800 21px/1 Grandstander, sans-serif; }
+.keys .used { background: #2f6a5c; color: #cfe3dd; }
+@media (max-width: 359px) { .exam svg { width: 20px; height: 20px; } .exam li button { padding: 6px; } }
 
 /* Joona: tontut */
 .clues { list-style: none; padding: 0; margin: 0 0 14px; text-align: left; display: grid; gap: 6px; }

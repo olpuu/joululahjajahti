@@ -1,137 +1,134 @@
-// Konsta: poro liukuu jäällä. # kuusi, P poro, L lahja, R reki.
+// Konsta: kone hyväksyy vain osan koristeriveistä. Salainen sääntö päätellään kokeilemalla,
+// ja lopuksi on ennustettava koneen tuomio kuudelle uudelle riville.
 {
-  const LEVELS = [
-    ['..L...', '.#P...', '..#...', '....#.', 'LR....', '..##..'],
-    ['..#....', '.L.....', '...#...', '#......', '...#..L', 'R.##.PL', '...##..'],
-    ['..#..L.P', '..L..L..', '.#...#..', 'L..#.#R#', '...#...#', '.....#..', '#.......', '.....#..']
-  ];
-  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  const board = $('ice');
-  const pad = document.querySelector('.pad');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let n, map, gifts, sled, pos, got, history, moving = false, run = 0;
-
-  const all = () => (1 << gifts.length) - 1;
-  const place = (el, p) => { el.style.transform = `translate(${p % n * 100}%, ${Math.floor(p / n) * 100}%)`; };
-
-  // Liu'uta poroa: palauttaa kuljetut ruudut, kerätyt lahjat ja tiedon perille pääsystä
-  function slide(from, mask, dir) {
-    const [dx, dy] = DIRS[dir];
-    const path = [];
-    let p = from;
-    for (;;) {
-      const x = p % n + dx, y = Math.floor(p / n) + dy;
-      if (x < 0 || y < 0 || x >= n || y >= n || map[y * n + x] === '#') return { p, mask, path, won: false };
-      p = y * n + x;
-      path.push(p);
-      const g = gifts.indexOf(p);
-      if (g >= 0) mask |= 1 << g;
-      if (p === sled && mask === all()) return { p, mask, path, won: true };
+  const KINDS = ['p', 't', 'k']; // pallo, tähti, kuusi
+  const NAMES = { p: 'pallo', t: 'tähti', k: 'kuusi' };
+  const count = (row, kind) => [...row].filter(c => c === kind).length;
+  // ok ja no ovat valmiiksi annetut esimerkit
+  const MACHINES = [
+    {
+      rule: row => ![...row].some((c, i) => c === row[i + 1]), ok: 'ptkp', no: 'ttpk',
+      hint: 'Vertaa vierekkäisiä koristeita toisiinsa.',
+      answer: 'Kaksi samanlaista ei saa olla vierekkäin.'
+    },
+    {
+      rule: row => row[0] === row[3], ok: 'kttk', no: 'pptk',
+      hint: 'Kahdella koristeella ei ole mitään väliä.',
+      answer: 'Ensimmäisen ja viimeisen piti olla samanlaiset.'
+    },
+    {
+      rule: row => count(row, 't') > count(row, 'k'), ok: 'tpkt', no: 'kptk',
+      hint: 'Järjestyksellä ei ole väliä. Laske koristeita, mutta älä kaikkia.',
+      answer: 'Tähtiä piti olla enemmän kuin kuusia.'
     }
-  }
+  ];
+  const ALL = KINDS.flatMap(a => KINDS.flatMap(b => KINDS.flatMap(c => KINDS.map(d => a + b + c + d))));
+  const box = $('machine');
+  let m, row, tried, exam, guesses, solved;
+
+  const icons = r => [...r].map(c => DECOR[c]).join('');
+  const spoken = r => [...r].map(c => NAMES[c]).join(', ');
 
   function start(level) {
-    run++;
-    moving = false;
-    n = LEVELS[level].length;
-    map = LEVELS[level].join('');
-    gifts = [...map].flatMap((c, i) => c === 'L' ? [i] : []);
-    sled = map.indexOf('R');
-    pos = map.indexOf('P');
-    got = 0;
-    history = [];
-    board.style.setProperty('--n', n);
-    board.innerHTML = [...map].map(c => `<div class="cell">${c === '#' ? SPRUCE : ''}</div>`).join('')
-      + `<div class="sled">${SLED}</div>` + gifts.map(() => `<div class="gift">${GIFT}</div>`).join('') + `<div class="deer">${DEER}</div>`;
-    board.querySelectorAll('.cell').forEach(place);
-    place(board.querySelector('.sled'), sled);
-    board.querySelectorAll('.gift').forEach((el, i) => place(el, gifts[i]));
-    $('ice-level').textContent = `Lampi ${level + 1}/${LEVELS.length}`;
-    draw();
+    m = MACHINES[level];
+    row = 'pppp';
+    tried = [m.ok, m.no];
+    solved = false;
+    $('machine-level').textContent = `Kone ${level + 1}/${MACHINES.length}`;
+    $('machine-hint-text').textContent = '';
+    showLab();
+    lamp('', 'Vaihda koristeita napauttamalla');
   }
 
-  function draw(ms = 0) {
-    const deer = board.querySelector('.deer');
-    deer.style.transitionDuration = ms + 'ms';
-    place(deer, pos);
-    showGifts(got);
-    $('ice-undo').disabled = !history.length;
-  }
-  function showGifts(mask) {
-    board.querySelectorAll('.gift').forEach((el, i) => el.classList.toggle('got', !!(mask >> i & 1)));
-    board.querySelector('.sled').classList.toggle('wait', mask !== all());
-    $('ice-gifts').textContent = `Lahjoja ${gifts.filter((_, i) => mask >> i & 1).length}/${gifts.length}`;
+  function showLab() {
+    exam = null;
+    $('lab').hidden = false;
+    $('exam').hidden = true;
+    drawRow();
+    drawShelves();
   }
 
-  function move(dir) {
-    if (moving || $('konsta').hidden || $('konsta').querySelector('.play').hidden) return;
-    pad.querySelectorAll('.tip').forEach(b => b.classList.remove('tip'));
-    const s = slide(pos, got, dir);
-    if (!s.path.length) return;
-    history.push([pos, got]);
-    const before = got, id = run, step = still.matches ? 0 : 75;
-    pos = s.p;
-    got = s.mask;
-    moving = true;
-    if (dir === 1 || dir === 3) board.querySelector('.deer').classList.toggle('left', dir === 3);
-    draw(step * s.path.length);
-    showGifts(before);
-    let mask = before;
-    s.path.forEach((p, i) => {
-      const g = gifts.indexOf(p);
-      if (g < 0) return;
-      mask |= 1 << g;
-      const now = mask;
-      setTimeout(() => { if (id === run) showGifts(now); }, step * (i + 1));
-    });
-    setTimeout(() => {
-      if (id !== run) return;
-      // Voiton jälkeen lampi jää lukkoon, kunnes seuraava taso alkaa
-      if (s.won) levelDone('konsta', 'Lahjat ovat reessä!');
-      else moving = false;
-    }, step * s.path.length + 30);
+  function drawRow() {
+    $('machine-row').innerHTML = [...row].map((c, i) => `<button data-i="${i}" aria-label="Paikka ${i + 1}: ${NAMES[c]}">${DECOR[c]}</button>`).join('');
   }
-
-  // Vihje: lyhin reitti perille leveyshaulla, näytetään sen ensimmäinen siirto
-  function hint() {
-    if (moving) return;
-    const seen = new Set([pos + ':' + got]);
-    const queue = [{ p: pos, mask: got, first: -1 }];
-    for (const q of queue) {
-      for (let d = 0; d < 4; d++) {
-        const s = slide(q.p, q.mask, d);
-        const first = q.first < 0 ? d : q.first;
-        if (s.won) return pad.querySelector(`[data-dir="${first}"]`).classList.add('tip');
-        const key = s.p + ':' + s.mask;
-        if (!seen.has(key)) { seen.add(key); queue.push({ p: s.p, mask: s.mask, first }); }
-      }
+  function lamp(state, text) {
+    box.className = 'machine ' + state;
+    $('machine-says').textContent = text;
+  }
+  function drawShelves(latest) {
+    for (const [id, good] of [['shelf-ok', true], ['shelf-no', false]]) {
+      $(id).innerHTML = tried.filter(r => m.rule(r) === good).reverse()
+        .map(r => `<li class="${r === latest ? 'new' : ''}" aria-label="${spoken(r)}">${icons(r)}</li>`).join('');
     }
+    $('machine-tries').textContent = `Kokeiluja ${tried.length - 2}`;
   }
 
-  pad.onclick = e => { const b = e.target.closest('button'); if (b) move(+b.dataset.dir); };
-  $('ice-reset').onclick = () => { if (!moving) start(levelOf('konsta')); };
-  $('ice-hint').onclick = hint;
-  $('ice-undo').onclick = () => {
-    if (moving || !history.length) return;
-    [pos, got] = history.pop();
-    draw();
+  $('machine-row').onclick = e => {
+    const el = e.target.closest('button');
+    if (!el) return;
+    const i = +el.dataset.i;
+    row = row.slice(0, i) + KINDS[(KINDS.indexOf(row[i]) + 1) % 3] + row.slice(i + 1);
+    drawRow();
+    $('machine-row').children[i].focus({ preventScroll: true });
+    lamp('', 'Kelpaakohan tämä?');
   };
-  addEventListener('keydown', e => {
-    const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key);
-    if (d < 0 || $('konsta').hidden) return;
-    e.preventDefault();
-    move(d);
-  });
-  let from = null;
-  board.onpointerdown = e => { from = [e.clientX, e.clientY]; board.setPointerCapture(e.pointerId); };
-  board.onpointermove = e => {
-    if (!from) return;
-    const dx = e.clientX - from[0], dy = e.clientY - from[1];
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-    from = null;
-    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+  $('machine-run').onclick = () => {
+    if (!tried.includes(row)) tried.push(row);
+    const good = m.rule(row);
+    lamp(good ? 'ok' : 'no', good ? 'Kelpaa!' : 'Hylätty!');
+    void box.offsetWidth;
+    box.classList.add('rumble');
+    drawShelves(row);
   };
-  board.onpointerup = board.onpointercancel = () => { from = null; };
+  $('machine-hint').onclick = () => { $('machine-hint-text').textContent = m.hint; };
 
-  games.konsta = { levels: LEVELS.length, start };
+  // Koe: kuusi riviä, joita ei ole vielä kokeiltu. Hyväksyttäviä on 2-4.
+  $('exam-start').onclick = () => {
+    const draw = good => {
+      const every = ALL.filter(r => m.rule(r) === good);
+      const fresh = every.filter(r => !tried.includes(r));
+      return shuffle(fresh.length >= 4 ? fresh : every);
+    };
+    const good = 2 + Math.floor(Math.random() * 3);
+    exam = shuffle([...draw(true).slice(0, good), ...draw(false).slice(0, 6 - good)]);
+    guesses = {};
+    $('exam-rows').innerHTML = exam.map((r, i) => `<li><span role="img" aria-label="${spoken(r)}">${icons(r)}</span>
+      <button data-i="${i}" data-v="1" aria-pressed="false">Kelpaa</button><button data-i="${i}" data-v="0" aria-pressed="false">Hylätään</button></li>`).join('');
+    $('exam-check').disabled = true;
+    $('lab').hidden = true;
+    $('exam').hidden = false;
+    $('exam').scrollIntoView({ block: 'center' });
+  };
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+  $('exam-rows').onclick = e => {
+    const el = e.target.closest('button');
+    if (!el || solved) return;
+    guesses[el.dataset.i] = el.dataset.v === '1';
+    el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
+    $('exam-check').disabled = Object.keys(guesses).length < exam.length;
+  };
+  $('exam-back').onclick = () => { if (!solved) { showLab(); lamp('', 'Jatketaan kokeilua'); } };
+  $('exam-check').onclick = () => {
+    if (solved) return;
+    const right = exam.filter((r, i) => m.rule(r) === guesses[i]).length;
+    if (right === exam.length) {
+      solved = true;
+      $('exam-check').disabled = true;
+      levelDone('konsta', 'Sääntö selvisi!', m.answer);
+      return;
+    }
+    // Väärästä arvauksesta oppii: koerivit siirtyvät oikeille hyllyille
+    exam.forEach(r => { if (!tried.includes(r)) tried.push(r); });
+    showLab();
+    lamp('no', `${right}/6 oikein. Katso hyllyjä uudelleen.`);
+    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+
+  games.konsta = { levels: MACHINES.length, start, machines: MACHINES, all: ALL };
 }

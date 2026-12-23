@@ -52,21 +52,12 @@ function sockSvg(who, done) {
   </svg>`;
 }
 
-const DEER = `<svg viewBox="0 0 100 100"><ellipse cx="48" cy="93" rx="32" ry="5" fill="#0c2f4530"/>
-  <path d="M27 60l-4 31M37 64l-2 27M57 64l3 27M65 58l6 33" stroke="#6b3f20" stroke-width="6" stroke-linecap="round"/>
-  <path d="M17 52q0 -14 18 -14h20q8 0 12 -14l14 6q-1 26 -13 36q-20 8 -42 2q-9 -4 -9 -16z" fill="#9a5f34"/>
-  <path d="M20 58q20 14 48 6q-20 10 -42 4q-5 -3 -6 -10z" fill="#7a4825"/>
-  <path d="M60 26q0 -14 14 -13q9 1 13 9l5 4q2 9 -7 10q-11 2 -17 1q-7 -2 -8 -11z" fill="#9a5f34"/>
-  <path d="M66 15q-9 -4 -10 -14M61 9q-7 1 -11 -4M74 13q-2 -7 4 -13M76 6q5 1 9 -4" stroke="#5a3419" stroke-width="4" stroke-linecap="round" fill="none"/>
-  <path d="M62 19l-10 -2q2 8 10 8z" fill="#7a4825"/><circle cx="76" cy="21" r="2.6" fill="#1b0f06"/><circle cx="91" cy="29" r="5.5" fill="#e0262e"/>
-  <path d="M61 33l14 8l-3 7l-14 -8z" fill="#d42a2f"/><path d="M15 50l-6 -5q5 -5 11 0z" fill="#fff"/></svg>`;
-const SPRUCE = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="34" ry="7" fill="#0c2f4530"/><path d="M44 78h12v13H44z" fill="#6b3a1c"/>
-  <path d="M50 6L72 38H62L82 62H70L90 82H10L30 62H18L38 38H28z" fill="#14604c"/><path d="M50 6L72 38H62L82 62H70L90 82H50z" fill="#0f4a3b"/>
-  <path d="M50 6L61 22Q50 30 39 22zM28 38q12 6 20 0l-10 0zM18 62q14 7 26 0H30z" fill="#fff"/></svg>`;
-const GIFT = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="85" rx="32" ry="6" fill="#0c2f4530"/><rect x="22" y="42" width="56" height="42" fill="#d42a2f"/><path d="M50 42h28v42H50z" fill="#ae1c26"/><rect x="17" y="32" width="66" height="15" rx="2" fill="#e8434a"/>
-  <path d="M44 32h12v52H44z" fill="#ffd45c"/><path d="M50 32q-26 -24 -25 -5q6 8 25 5q19 3 25 -5q1 -19 -25 5" fill="#ffd45c"/></svg>`;
-const SLED = `<svg viewBox="0 0 100 100"><path d="M10 84h70q14 0 14 -14" stroke="#c9952a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 70v14M66 70v14" stroke="#c9952a" stroke-width="5"/>
-  <path d="M8 26q14 -4 16 16q12 10 30 4q8 -12 24 -12q14 2 10 16q-4 22 -22 22H30Q8 72 8 26z" fill="#c4202c"/><path d="M12 48q4 24 20 24h34q18 0 22 -20q-20 12 -40 8q-24 0 -36 -12z" fill="#8f1420"/><path d="M8 26q14 -4 16 16q12 10 30 4q8 -12 24 -12" stroke="#ffd45c" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+// Konstan koneen koristeet: pallo, tähti ja kuusi eroavat myös muodoltaan
+const DECOR = {
+  p: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4v14" stroke="#8a6a1c" stroke-width="5"/><rect x="40" y="13" width="20" height="13" rx="3" fill="#d9a92c"/><circle cx="50" cy="59" r="36" fill="#d42a2f"/><path d="M50 23a36 36 0 0 1 0 72q26 -34 0 -72z" fill="#ae1c26"/><path d="M15 53q35 16 70 0v12q-35 16 -70 0z" fill="#fff"/></svg>',
+  t: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l14 30 33 4-24 23 6 33-29-16-29 16 6-33L3 38l33-4z" fill="#f5b81f"/><path d="M50 4l14 30 33 4-24 23 6 33-29-16z" fill="#d9970c"/></svg>',
+  k: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43 80h14v17H43z" fill="#6b3a1c"/><path d="M50 3l22 32H62l20 24H70l22 24H8l22-24H18l20-24H28z" fill="#1b7a5c"/><path d="M50 3l22 32H62l20 24H70l22 24H50z" fill="#125c45"/></svg>'
+};
 
 const HAT = { r: '#d42a2f', g: '#86c96b', b: '#2a5fc4' };
 const HAT_SHADE = { r: '#a81a26', g: '#5fa648', b: '#1d468f' };
