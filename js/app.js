@@ -1,6 +1,5 @@
 // ---------------------------------------------------------------------------
 // ASETUKSET: vaihda sanat ja viimeinen vihje tästä.
-// Peetun sana on viimeisen salakirjeen vitsin loppu ("Kenen kuusi on noin vino?"), joten sen on sovittava siihen.
 // ---------------------------------------------------------------------------
 const WORDS = { konsta: 'MISSÄ', peetu: 'MEIDÄN', joona: 'LAHJAT' };
 const FINAL_URL = 'https://tinyurl.com/missa-meidan-lahjat';

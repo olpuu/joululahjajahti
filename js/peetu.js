@@ -1,10 +1,10 @@
 // Peetu: salakirje. Jokainen kirjain on korvattu merkillä, ja sama merkki on aina sama kirjain.
-// Viimeisen kirjeen viimeinen sana on Peetun sana.
+// Peetun sana paljastuu, kun kaikki kirjeet on luettu.
 {
   const LETTERS = [
     { text: 'MIKÄ ON PUNAINEN JA KULKEE YLÖS JA ALAS? JOULUPUKKI HISSISSÄ.', given: 'AKN' },
     { text: 'MITÄ LUMIUKKO TEKEE KAUPASSA? ETSII ITSELLEEN UUTTA NENÄÄ.', given: 'ES' },
-    { text: `ISÄ NAUROI: KENEN KUUSI ON NOIN VINO? ÄITI VASTASI: ${WORDS.peetu}.`, given: 'T' }
+    { text: 'MITÄ SAA, KUN RISTEYTTÄÄ LUMIUKON JA VAMPYYRIN? PUREVAN PAKKASEN.', given: 'T' }
   ];
   const ABC = [...'ABCDEFGHIJKLMNOPRSTUVYÄÖ'];
   const isLetter = c => ABC.includes(c);
