@@ -1,247 +1,136 @@
-// Navigation
-function showPuzzle(name) {
-  document.getElementById('select-screen').classList.remove('active');
-  document.getElementById(name + '-screen').classList.add('active');
+// ---------------------------------------------------------------------------
+// ASETUKSET: vaihda sanat ja viimeinen vihje tästä.
+// ---------------------------------------------------------------------------
+const WORDS = { konsta: 'MISSÄ', peetu: 'MEIDÄN', joona: 'LAHJAT' };
+const FINAL_URL = 'https://tinyurl.com/missa-meidan-lahjat-2026';
 
-  if (name === 'oskari') initNonogram();
-  if (name === 'aarni') initMastermind();
-}
-
-function goBack() {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('select-screen').classList.add('active');
-}
-
-// ========== NONOGRAM (Oskari) ==========
-// Christmas tree pattern 10x10
-const solution = [
-  [0,0,0,0,1,1,0,0,0,0],
-  [0,0,0,1,1,1,1,0,0,0],
-  [0,0,0,0,1,1,0,0,0,0],
-  [0,0,1,1,1,1,1,1,0,0],
-  [0,0,0,1,1,1,1,0,0,0],
-  [0,1,1,1,1,1,1,1,1,0],
-  [1,1,1,1,1,1,1,1,1,1],
-  [0,0,0,0,1,1,0,0,0,0],
-  [0,0,0,0,1,1,0,0,0,0],
-  [0,0,0,1,1,1,1,0,0,0]
+const PLAYERS = [
+  { id: 'konsta', name: 'Konsta', game: 'Tonttuetsivä' },
+  { id: 'peetu', name: 'Peetu', game: 'Salakirje' },
+  { id: 'joona', name: 'Joona', game: 'Oikukas kone' }
 ];
-let playerGrid = [];
+const $ = id => document.getElementById(id);
 
-function initNonogram() {
-  const grid = document.getElementById('nonogram-grid');
-  grid.innerHTML = '';
-  playerGrid = Array(10).fill().map(() => Array(10).fill(0));
+// Eteneminen säilyy, vaikka sivun lataisi uudelleen
+const STORE = 'lahjajahti-2026d';
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { /* selain ei salli tallennusta */ }
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(progress)); } catch { /* jatketaan ilman tallennusta */ }
+}
+// Taso 0..n, jossa n tarkoittaa ratkaistua
+const levelOf = id => progress[id] || 0;
+function setLevel(id, level) { progress[id] = level; save(); }
 
-  for (let row = 0; row < 10; row++) {
-    for (let col = 0; col < 10; col++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      cell.dataset.row = row;
-      cell.dataset.col = col;
-      cell.onclick = () => toggleCell(row, col, cell);
-      grid.appendChild(cell);
-    }
-  }
-  document.getElementById('oskari-result').innerHTML = '';
+const games = {}; // id -> { levels, start }
+
+// Kun yksi tehtävä on ratkaistu, muut lukittuvat tällä laitteella
+const isDone = id => levelOf(id) >= games[id].levels;
+const isLocked = id => !isDone(id) && PLAYERS.some(p => isDone(p.id));
+
+// Selaimen takaisin-painike toimii, koska näkymä on osoitteen lopussa
+function route() {
+  const wanted = location.hash.slice(1);
+  const open = wanted === 'sanat' || (games[wanted] && !isLocked(wanted));
+  const id = open ? wanted : 'koti';
+  document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
+  document.body.style.background = getComputedStyle($(id)).backgroundColor;
+  scrollTo(0, 0);
+  if (id === 'koti') renderHome();
+  if (games[id]) openGame(id);
+}
+addEventListener('hashchange', route);
+
+function openGame(id) {
+  const done = isDone(id);
+  const screen = $(id);
+  screen.querySelector('.play').hidden = done;
+  screen.querySelector('.result').innerHTML = '';
+  if (done) showWord(id); else games[id].start(levelOf(id));
 }
 
-function toggleCell(row, col, cell) {
-  playerGrid[row][col] = playerGrid[row][col] === 1 ? 0 : 1;
-  cell.classList.toggle('filled');
-}
-
-function resetNonogram() {
-  initNonogram();
-}
-
-function checkNonogram() {
-  let correct = true;
-  for (let r = 0; r < 10; r++) {
-    for (let c = 0; c < 10; c++) {
-      if (playerGrid[r][c] !== solution[r][c]) {
-        correct = false;
-        break;
-      }
-    }
-  }
-
-  const result = document.getElementById('oskari-result');
-  if (correct) {
-    result.innerHTML = `
-      <div class="success">
-        <p>🎄 Oikein meni! 🎄</p>
-        <p>Sinun koodisi on:</p>
-        <div class="code-reveal">MISSA</div>
-        <p>Muista tämä ja kerro muille, kun kaikki ovat ratkaisseet arvoituksensa!</p>
-      </div>`;
+// Kutsutaan, kun taso on ratkaistu
+function levelDone(id, text, detail = '') {
+  setLevel(id, levelOf(id) + 1);
+  confetti();
+  if (isDone(id)) {
+    $(id).querySelector('.play').hidden = true;
+    showWord(id);
   } else {
-    result.innerHTML = '<div class="message error">Ei ihan vielä... Tarkista vihjeet ja yritä uudelleen! 🎅</div>';
+    const result = $(id).querySelector('.result');
+    result.innerHTML = `<div class="reveal"><h2>${text}</h2>${detail && `<p>${detail}</p>`}<button class="btn">Jatka</button></div>`;
+    result.querySelector('button').onclick = () => { openGame(id); scrollTo(0, 0); };
+    result.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 }
 
-// ========== CIPHER (Pietu) ==========
-function checkCipher() {
-  const answer = document.getElementById('cipher-answer').value.trim().toUpperCase();
-  const result = document.getElementById('pietu-result');
+function showWord(id) {
+  const result = $(id).querySelector('.result');
+  result.innerHTML = `<div class="reveal"><h2>Ratkaistu!</h2><p>Sinun sanasi on</p><strong class="code">${WORDS[id]}</strong>
+    <p>Paina se mieleesi. Sitä tarvitaan, kun kaikki kolme ovat valmiita.</p><a class="btn" href="#koti">Takaisin sukille</a></div>`;
+  scrollTo(0, 0);
+}
 
-  if (answer === 'MEIDAN') {
-    result.innerHTML = `
-      <div class="success">
-        <p>⭐ Loistavaa työtä! ⭐</p>
-        <p>Sinun koodisi on:</p>
-        <div class="code-reveal">MEIDAN</div>
-        <p>Muista tämä ja kerro muille, kun kaikki ovat ratkaisseet arvoituksensa!</p>
-      </div>`;
-  } else if (answer === '') {
-    result.innerHTML = '<div class="message error">Kirjoita vastaus ensin! 📝</div>';
+function renderHome() {
+  const solved = PLAYERS.some(p => isDone(p.id));
+  $('home-lead').textContent = solved
+    ? 'Tehtäväsi on ratkaistu, joten muut sukat ovat lukossa. Kun kaikilla on sana, yhdistäkää ne.'
+    : 'Lahjat on piilotettu. Avaa oma sukkasi ja ratkaise sen tehtävä, niin saat yhden sanan. Kolmella sanalla selviää, missä lahjat ovat.';
+  $('socks').innerHTML = PLAYERS.map(p => {
+    const inside = `${sockSvg(p.id, isDone(p.id))}${p.name}<small>${isDone(p.id) ? 'Ratkaistu' : isLocked(p.id) ? 'Lukossa' : p.game}</small>`;
+    return isLocked(p.id) ? `<div class="sock locked">${inside}</div>` : `<a class="sock" href="#${p.id}">${inside}</a>`;
+  }).join('');
+}
+
+// Aikuisen nollaus: viisi nopeaa napautusta etusivun otsikkoon
+let taps = [];
+$('title').onclick = () => {
+  taps = [...taps, Date.now()].filter(t => Date.now() - t < 2500);
+  if (taps.length < 5) return;
+  taps = [];
+  progress = {};
+  save();
+  renderHome();
+};
+
+// Sanojen yhdistäminen. Pisteillä ei ole väliä: MISSA kelpaa siinä missä MISSÄ.
+const plain = s => s.trim().toUpperCase().replace(/Ä/g, 'A').replace(/Ö/g, 'O');
+$('final').onsubmit = e => {
+  e.preventDefault();
+  const inputs = PLAYERS.map(p => $('w-' + p.id));
+  const wrong = PLAYERS.filter((p, i) => plain(inputs[i].value) !== plain(WORDS[p.id]));
+  const msg = $('final-msg');
+  if (inputs.some(i => !i.value.trim())) {
+    msg.textContent = 'Kaikki kolme sanaa tarvitaan.';
+  } else if (wrong.length) {
+    msg.textContent = wrong.length === 1 ? 'Melkein! Yksi sana on väärin.' : 'Ei aukea vielä. Tarkistakaa sanat.';
+    e.target.classList.remove('shake');
+    void e.target.offsetWidth;
+    e.target.classList.add('shake');
   } else {
-    result.innerHTML = '<div class="message error">Se ei ollut oikein... Muista: jokainen kirjain siirtyy 3 askelta taaksepäin! 🤔</div>';
+    msg.textContent = '';
+    e.target.hidden = true;
+    const t = $('treasure');
+    t.innerHTML = `${BOX}<h2>${PLAYERS.map(p => WORDS[p.id]).join(' ')}?</h2><p class="lead">Hienoa yhteistyötä! Vastaus löytyy täältä:</p>
+      <a class="btn big" target="_blank" rel="noopener" href="${FINAL_URL}">${FINAL_URL.replace('https://', '')}</a>`;
+    t.hidden = false;
+    scrollTo(0, 0);
+    confetti(80);
   }
-}
+};
 
-// ========== MASTERMIND (Aarni) ==========
-const secretCode = ['#ffffff', '#1e90ff', '#c41e3a', '#1a472a']; // Valkoinen, Sininen, Punainen, Vihreä
-let currentGuess = [null, null, null, null];
-let selectedColor = null;
-let attemptsLeft = 8;
-let gameOver = false;
+// Lumisade
+$('snow').innerHTML = Array.from({ length: 16 }, (_, i) => {
+  const size = 4 + (i * 7) % 6;
+  return `<i style="left:${(i * 37 + 4) % 100}%;width:${size}px;height:${size}px;animation-duration:${10 + (i * 5) % 9}s;animation-delay:-${(i * 3.7) % 17}s"></i>`;
+}).join('');
 
-function initMastermind() {
-  currentGuess = [null, null, null, null];
-  selectedColor = null;
-  attemptsLeft = 8;
-  gameOver = false;
-  document.getElementById('guesses-container').innerHTML = '';
-  document.getElementById('attempts-left').textContent = attemptsLeft;
-  document.getElementById('aarni-result').innerHTML = '';
-  updateCurrentGuessDisplay();
-
-  document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('selected'));
-}
-
-function selectColor(color) {
-  selectedColor = color;
-  document.querySelectorAll('.color-btn').forEach(btn => {
-    btn.classList.toggle('selected', btn.style.background === color);
-  });
-}
-
-function setSlot(index) {
-  if (gameOver || !selectedColor) return;
-  currentGuess[index] = selectedColor;
-  updateCurrentGuessDisplay();
-}
-
-function updateCurrentGuessDisplay() {
-  const slots = document.querySelectorAll('#current-guess .guess-slot');
-  slots.forEach((slot, i) => {
-    slot.style.background = currentGuess[i] || 'rgba(255,255,255,0.2)';
-    slot.style.borderStyle = currentGuess[i] ? 'solid' : 'dashed';
-  });
-}
-
-function submitGuess() {
-  if (gameOver) return;
-  if (currentGuess.includes(null)) {
-    document.getElementById('aarni-result').innerHTML = '<div class="message error">Täytä kaikki neljä paikkaa! 🎨</div>';
-    return;
-  }
-
-  // Calculate feedback
-  const feedback = [];
-  const secretCopy = [...secretCode];
-  const guessCopy = [...currentGuess];
-
-  // First pass: correct position
-  for (let i = 0; i < 4; i++) {
-    if (guessCopy[i] === secretCopy[i]) {
-      feedback.push('correct');
-      secretCopy[i] = null;
-      guessCopy[i] = null;
-    }
-  }
-
-  // Second pass: wrong position
-  for (let i = 0; i < 4; i++) {
-    if (guessCopy[i] !== null) {
-      const idx = secretCopy.indexOf(guessCopy[i]);
-      if (idx !== -1) {
-        feedback.push('misplaced');
-        secretCopy[idx] = null;
-      }
-    }
-  }
-
-  // Add to history
-  const container = document.getElementById('guesses-container');
-  const row = document.createElement('div');
-  row.className = 'guess-row';
-  row.innerHTML = currentGuess.map(c => `<div class="guess-slot" style="background:${c};border-style:solid;"></div>`).join('') +
-    '<div class="feedback">' +
-    feedback.map(f => `<div class="feedback-dot ${f}"></div>`).join('') +
-    Array(4 - feedback.length).fill('<div class="feedback-dot"></div>').join('') +
-    '</div>';
-  container.appendChild(row);
-
-  // Check win
-  if (feedback.filter(f => f === 'correct').length === 4) {
-    gameOver = true;
-    document.getElementById('aarni-result').innerHTML = `
-      <div class="success">
-        <p>🎁 Mahtavaa! Ratkaisit koodin! 🎁</p>
-        <p>Sinun koodisi on:</p>
-        <div class="code-reveal">LAHJAT</div>
-        <p>Muista tämä ja kerro muille, kun kaikki ovat ratkaisseet arvoituksensa!</p>
-      </div>`;
-    return;
-  }
-
-  attemptsLeft--;
-  document.getElementById('attempts-left').textContent = attemptsLeft;
-
-  if (attemptsLeft === 0) {
-    gameOver = true;
-    document.getElementById('aarni-result').innerHTML = `
-      <div class="message error">
-        Arvaukset loppuivat! 😢 Oikea koodi oli: Valkoinen, Sininen, Punainen, Vihreä.<br>
-        <button class="game-btn" onclick="resetMastermind()">Yritä uudelleen</button>
-      </div>`;
-    return;
-  }
-
-  // Reset current guess
-  currentGuess = [null, null, null, null];
-  updateCurrentGuessDisplay();
-  document.getElementById('aarni-result').innerHTML = '';
-}
-
-function resetMastermind() {
-  initMastermind();
-}
-
-// ========== FINAL CODE CHECK ==========
-function checkFinalCode() {
-  const code1 = document.getElementById('code1').value.trim().toUpperCase();
-  const code2 = document.getElementById('code2').value.trim().toUpperCase();
-  const code3 = document.getElementById('code3').value.trim().toUpperCase();
-  const result = document.getElementById('final-result');
-
-  if (code1 === 'MISSA' && code2 === 'MEIDAN' && code3 === 'LAHJAT') {
-    result.innerHTML = `
-      <div class="success" style="margin-top: 30px;">
-        <p>🎄✨ ONNEKSI OLKOON! ✨🎄</p>
-        <p>Ratkoitte kaikki arvoitukset!</p>
-        <p style="margin-top: 20px;">Seuraava vihje löytyy osoitteesta:</p>
-        <div class="code-reveal" style="font-size: 1.4em; word-break: break-all;">
-          <a href="https://tinyurl.com/missa-meidan-lahjat" target="_blank" style="color: #ffd700;">
-            tinyurl.com/missa-meidan-lahjat
-          </a>
-        </div>
-      </div>`;
-  } else if (code1 === '' || code2 === '' || code3 === '') {
-    result.innerHTML = '<div class="message error">Täyttäkää kaikki kolme koodia! 📝</div>';
-  } else {
-    result.innerHTML = '<div class="message error">Jokin koodeista on väärin... Tarkistakaa arvoitusten vastaukset! 🤔</div>';
+function confetti(count = 36) {
+  const colors = ['#ffd45c', '#fff', '#e0262e', '#86c96b', '#2a5fc4'];
+  for (let i = 0; i < count; i++) {
+    const bit = document.createElement('i');
+    bit.style.cssText = `left:${Math.random() * 100}%;width:9px;height:14px;background:${colors[i % 5]};animation-delay:${Math.random() * .7}s;--dx:${Math.random() * 160 - 80}px`;
+    bit.onanimationend = () => bit.remove();
+    $('confetti').append(bit);
   }
 }

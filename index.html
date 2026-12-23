@@ -2,197 +2,130 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jouluarvoitus</title>
-  <link rel="stylesheet" href="css/styles.css?2025122300">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Joululahjajahti</title>
+  <meta name="theme-color" content="#c4202c">
+  <link rel="stylesheet" href="css/styles.css?20261223f">
 </head>
 <body>
-  <div class="snowflakes">
-    <div class="snowflake-particle">❄</div>
-    <div class="snowflake-particle">❅</div>
-    <div class="snowflake-particle">❆</div>
-    <div class="snowflake-particle">❄</div>
-    <div class="snowflake-particle">❅</div>
-    <div class="snowflake-particle">❆</div>
-    <div class="snowflake-particle">❄</div>
-    <div class="snowflake-particle">❅</div>
-    <div class="snowflake-particle">❆</div>
-    <div class="snowflake-particle">❄</div>
-  </div>
-
-  <div class="container">
-    <!-- Name Selection Screen -->
-    <div id="select-screen" class="screen active">
-      <h1><span class="snowflake">❄️</span> Jouluarvoitus <span class="snowflake">❄️</span></h1>
-      <p class="subtitle">🎄 Ratkaise arvoitus ja löydä seuraava vihje! 🎄</p>
-
-      <p class="select-prompt">Valitse nimesi:</p>
-
-      <button class="name-btn" onclick="showPuzzle('oskari')">🎀 Oskari</button>
-      <button class="name-btn" onclick="showPuzzle('pietu')">⭐ Pietu</button>
-      <button class="name-btn" onclick="showPuzzle('aarni')">🎁 Aarni</button>
-
-      <div class="final-section">
-        <p class="final-section-text">Kaikki arvoitukset ratkaistu?</p>
-        <button class="name-btn name-btn--final" onclick="showPuzzle('final')">🔓 Yhdistä koodit</button>
-      </div>
+  <!-- Etusivu -->
+  <main id="koti" class="screen">
+    <div class="knit" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 id="title">Joululahjajahti</h1>
+      <p class="lead" id="home-lead"></p>
+      <div class="socks" id="socks"></div>
+      <a class="btn big" href="#sanat">Yhdistäkää sanat</a>
     </div>
+    <div class="knit" aria-hidden="true"></div>
+  </main>
 
-    <!-- Oskari: Nonogram -->
-    <div id="oskari-screen" class="screen">
-      <h1>🎀 Oskarin arvoitus</h1>
-      <p class="subtitle">Nonogrammi</p>
-
-      <div class="instructions">
-        <p><strong>Ohjeet:</strong> Täytä ruudukko vihjeiden perusteella. Numerot kertovat, kuinka monta ruutua rivillä/sarakkeessa on täytettynä peräkkäin. Jos lukuja on useampi, niiden välissä on vähintään yksi tyhjä ruutu.</p>
-        <p class="instructions-note">Klikkaa ruutua täyttääksesi sen. Kun kuva on valmis, saat koodin!</p>
-      </div>
-
-      <div class="nonogram-wrapper">
-        <div class="nonogram-container">
-          <div class="row-hints">
-            <div class="row-hint">2</div>
-            <div class="row-hint">4</div>
-            <div class="row-hint">2</div>
-            <div class="row-hint">6</div>
-            <div class="row-hint">4</div>
-            <div class="row-hint">8</div>
-            <div class="row-hint">10</div>
-            <div class="row-hint">2</div>
-            <div class="row-hint">2</div>
-            <div class="row-hint">4</div>
+  <!-- Joona: oikukas kone -->
+  <main id="joona" class="screen" hidden>
+    <div class="wrap">
+      <a class="back" href="#koti">Takaisin sukille</a>
+      <h1>Joonan oikukas kone</h1>
+      <p class="lead">Pukin lahjakone hyväksyy vain rivit, jotka noudattavat sen salaista sääntöä. Kokeile erilaisia rivejä ja päättele, mikä sääntö on.</p>
+      <div class="play">
+        <p class="status"><span id="machine-level"></span><span id="machine-tries"></span></p>
+        <div id="lab">
+          <div id="machine" class="machine">
+            <p id="machine-says" aria-live="polite"></p>
+            <div id="machine-row" class="slots"></div>
+            <button class="btn big" id="machine-run">Käynnistä kone</button>
           </div>
-          <div class="grid-section">
-            <div class="col-hints">
-              <div class="col-hint">1</div>
-              <div class="col-hint">2</div>
-              <div class="col-hint">1<br>2</div>
-              <div class="col-hint">1<br>4<br>1</div>
-              <div class="col-hint">10</div>
-              <div class="col-hint">10</div>
-              <div class="col-hint">1<br>4<br>1</div>
-              <div class="col-hint">1<br>2</div>
-              <div class="col-hint">2</div>
-              <div class="col-hint">1</div>
-            </div>
-            <div class="grid" id="nonogram-grid"></div>
+          <div class="shelves">
+            <div><h2>Kelpasi</h2><ul id="shelf-ok"></ul></div>
+            <div><h2>Hylättiin</h2><ul id="shelf-no"></ul></div>
+          </div>
+          <p id="machine-hint-text" class="msg" aria-live="polite"></p>
+          <div class="row">
+            <button class="btn" id="exam-start">Tiedän säännön!</button>
+            <button class="btn alt" id="machine-hint">Vihje</button>
+          </div>
+        </div>
+        <div id="exam" class="exam" hidden>
+          <h2>Mitä kone sanoo?</h2>
+          <p>Ennusta kaikki kuusi oikein, niin kone uskoo sinun tietävän säännön.</p>
+          <ul id="exam-rows"></ul>
+          <div class="row">
+            <button class="btn" id="exam-check">Tarkista</button>
+            <button class="btn alt" id="exam-back">Takaisin koneelle</button>
           </div>
         </div>
       </div>
-
-      <button class="game-btn" onclick="checkNonogram()">Tarkista</button>
-      <button class="game-btn" onclick="resetNonogram()">Tyhjennä</button>
-
-      <div id="oskari-result"></div>
-      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+      <div class="result" aria-live="polite"></div>
     </div>
+  </main>
 
-    <!-- Pietu: Cipher -->
-    <div id="pietu-screen" class="screen">
-      <h1>⭐ Pietun arvoitus</h1>
-      <p class="subtitle">Salakirjoitus</p>
-
-      <div class="instructions">
-        <p><strong>Ohjeet:</strong> Tämä viesti on salattu Caesar-salakirjoituksella. Jokainen kirjain on siirretty aakkosissa eteenpäin.</p>
-        <p class="instructions-note">Selvitä alkuperäinen viesti! Vastaus on yksi sana.</p>
-      </div>
-
-      <div class="cipher-text">PHLGDQ</div>
-
-      <div class="hint-table">
-        <div>Vihje: Siirtymä on 3</div>
-        <div class="hint-table-header">A → D</div>
-        <div>B → E</div>
-        <div>C → F</div>
-        <div>... ja niin edelleen</div>
-      </div>
-
-      <p class="cipher-question">Mikä on salattu sana?</p>
-      <input type="text" class="cipher-input" id="cipher-answer" placeholder="Kirjoita vastaus..." onkeyup="if(event.key==='Enter')checkCipher()">
-      <br>
-      <button class="game-btn" onclick="checkCipher()">Tarkista</button>
-
-      <div id="pietu-result"></div>
-      <button class="back-btn" onclick="goBack()">← Takaisin</button>
-    </div>
-
-    <!-- Aarni: Mastermind -->
-    <div id="aarni-screen" class="screen">
-      <h1>🎁 Aarnin arvoitus</h1>
-      <p class="subtitle">Värikoodi</p>
-
-      <div class="instructions">
-        <p><strong>Ohjeet:</strong> Arvaa oikea 4 värin yhdistelmä!</p>
-        <p class="instructions-note">
-          <span class="feedback-correct">●</span> Vihreä pallo = oikea väri oikealla paikalla<br>
-          <span class="feedback-misplaced">●</span> Keltainen pallo = oikea väri väärällä paikalla
-        </p>
-      </div>
-
-      <p>Valitse väri ja klikkaa paikkaa:</p>
-      <div class="color-palette">
-        <button class="color-btn color-btn--red" onclick="selectColor('#c41e3a')" title="Punainen"></button>
-        <button class="color-btn color-btn--green" onclick="selectColor('#1a472a')" title="Vihreä"></button>
-        <button class="color-btn color-btn--gold" onclick="selectColor('#ffd700')" title="Kulta"></button>
-        <button class="color-btn color-btn--blue" onclick="selectColor('#1e90ff')" title="Sininen"></button>
-        <button class="color-btn color-btn--white" onclick="selectColor('#ffffff')" title="Valkoinen"></button>
-      </div>
-
-      <div id="guesses-container"></div>
-
-      <div class="guess-row" id="current-guess">
-        <div class="guess-slot" onclick="setSlot(0)"></div>
-        <div class="guess-slot" onclick="setSlot(1)"></div>
-        <div class="guess-slot" onclick="setSlot(2)"></div>
-        <div class="guess-slot" onclick="setSlot(3)"></div>
-        <div class="feedback">
-          <div class="feedback-dot"></div>
-          <div class="feedback-dot"></div>
-          <div class="feedback-dot"></div>
-          <div class="feedback-dot"></div>
+  <!-- Peetu: salakirje -->
+  <main id="peetu" class="screen" hidden>
+    <div class="wrap">
+      <a class="back" href="#koti">Takaisin sukille</a>
+      <h1>Peetun salakirje</h1>
+      <p class="lead">Tontut kirjoittavat salaa. Jokainen merkki tarkoittaa yhtä kirjainta, ja sama merkki on aina sama kirjain. Valitse merkki ja arvaa sen kirjain.</p>
+      <div class="play">
+        <p class="status"><span id="letter-level"></span><span id="letter-count"></span></p>
+        <div id="letter" class="letter"></div>
+        <p id="letter-msg" class="msg" aria-live="polite"></p>
+        <div id="keys" class="keys"></div>
+        <div class="row">
+          <button class="btn alt" id="letter-erase">Pyyhi</button>
+          <button class="btn alt" id="letter-hint">Vihje: avaa yksi kirjain</button>
         </div>
       </div>
-
-      <p class="attempts">Arvauksia jäljellä: <span id="attempts-left">8</span></p>
-
-      <button class="game-btn" onclick="submitGuess()">Arvaa</button>
-      <button class="game-btn" onclick="resetMastermind()">Aloita alusta</button>
-
-      <div id="aarni-result"></div>
-      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+      <div class="result" aria-live="polite"></div>
     </div>
+  </main>
 
-    <!-- Final: Combine codes -->
-    <div id="final-screen" class="screen">
-      <h1>🔓 Yhdistä koodit</h1>
-      <p class="subtitle">Syöttäkää kaikki kolme koodia</p>
-
-      <div class="instructions">
-        <p>Jokainen arvoitus paljasti yhden koodin. Syöttäkää ne alle oikeassa järjestyksessä!</p>
+  <!-- Konsta: tonttuetsivä -->
+  <main id="konsta" class="screen" hidden>
+    <div class="wrap">
+      <a class="back" href="#koti">Takaisin sukille</a>
+      <h1>Etsivä Konsta</h1>
+      <p class="lead" id="case-lead"></p>
+      <div class="play">
+        <p class="status"><span id="case-level"></span><span id="case-left"></span></p>
+        <ol id="clues" class="clues"></ol>
+        <button class="btn alt" id="next-clue">Kuuntele seuraava todistaja</button>
+        <p class="hint">Napauta tonttua, kun se ei voi olla syyllinen.</p>
+        <div id="elves" class="elves"></div>
+        <p id="case-msg" class="msg" aria-live="polite"></p>
+        <div class="row">
+          <button class="btn" id="accuse">Syytä</button>
+          <button class="btn alt" id="case-reset">Palauta tontut</button>
+        </div>
       </div>
-
-      <div class="code-input-group">
-        <p>🎀 Oskarin koodi:</p>
-        <input type="text" class="cipher-input" id="code1" placeholder="Ensimmäinen koodi">
-      </div>
-
-      <div class="code-input-group">
-        <p>⭐ Pietun koodi:</p>
-        <input type="text" class="cipher-input" id="code2" placeholder="Toinen koodi">
-      </div>
-
-      <div class="code-input-group">
-        <p>🎁 Aarnin koodi:</p>
-        <input type="text" class="cipher-input" id="code3" placeholder="Kolmas koodi">
-      </div>
-
-      <button class="game-btn" onclick="checkFinalCode()">🎄 Avaa vihje! 🎄</button>
-
-      <div id="final-result"></div>
-      <button class="back-btn" onclick="goBack()">← Takaisin</button>
+      <div class="result" aria-live="polite"></div>
     </div>
-  </div>
+  </main>
 
-  <script src="js/app.js?2025122300"></script>
+  <!-- Sanojen yhdistäminen -->
+  <main id="sanat" class="screen" hidden>
+    <div class="knit" aria-hidden="true"></div>
+    <div class="wrap">
+      <a class="back" href="#koti">Takaisin sukille</a>
+      <h1>Kolme sanaa</h1>
+      <p class="lead">Kokoontukaa yhteen ja kirjoittakaa jokaisen löytämä sana.</p>
+      <form id="final" autocomplete="off">
+        <label for="w-konsta">Konstan sana</label><input id="w-konsta" autocapitalize="characters" spellcheck="false">
+        <label for="w-peetu">Peetun sana</label><input id="w-peetu" autocapitalize="characters" spellcheck="false">
+        <label for="w-joona">Joonan sana</label><input id="w-joona" autocapitalize="characters" spellcheck="false">
+        <p id="final-msg" class="msg" aria-live="polite"></p>
+        <button class="btn big">Avaa paketti</button>
+      </form>
+      <div id="treasure" class="treasure" hidden></div>
+    </div>
+  </main>
+
+  <div id="snow" aria-hidden="true"></div>
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script src="js/art.js?20261223f"></script>
+  <script src="js/app.js?20261223f"></script>
+  <script src="js/konsta.js?20261223f"></script>
+  <script src="js/peetu.js?20261223f"></script>
+  <script src="js/joona.js?20261223f"></script>
+  <script>route();</script>
 </body>
 </html>
