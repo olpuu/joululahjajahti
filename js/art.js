@@ -28,11 +28,11 @@ const BAND = [
 }
 
 const SOCK_ROWS = {
-  konsta: ['b.b.b.b.b', '.........', '.w.....w.', '.ww...ww.', '..w.w.w..', '...www...', '..wwwww..', '...www...', '....r....', '.........', 'b.b.b.b.b', '.b.b.b.b.'],
+  joona: ['b.b.b.b.b', '.........', '.w.....w.', '.ww...ww.', '..w.w.w..', '...www...', '..wwwww..', '...www...', '....r....', '.........', 'b.b.b.b.b', '.b.b.b.b.'],
   peetu: ['.w.w.w.w.', 'w.w.w.w.w', '.........', '....y....', '...yyy...', '..yyyyy..', '..yyyyy..', '...yyy...', '....w....', '.........', '.w.w.w.w.', 'w.w.w.w.w'],
-  joona: ['r...r...r', '.r.r.r.r.', '..r...r..', '.........', '....w....', '....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', '.wwwwwww.', '.........', 'r.r.r.r.r']
+  konsta: ['r...r...r', '.r.r.r.r.', '..r...r..', '.........', '....w....', '....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', '.wwwwwww.', '.........', 'r.r.r.r.r']
 };
-const SOCK_COLOR = { konsta: '#2c7fb0', peetu: '#0f3d33', joona: '#ffc94d' };
+const SOCK_COLOR = { joona: '#2c7fb0', peetu: '#0f3d33', konsta: '#ffc94d' };
 
 function sockSvg(who, done) {
   const leg = 'M26 34H92V98q0 9 10 15q18 11 14 28q-4 15 -23 15H72q-14 0 -26 -11q-20 -19 -20 -44z';
@@ -45,14 +45,14 @@ function sockSvg(who, done) {
     <path d="${leg}" fill="${SOCK_COLOR[who]}"/>
     <g clip-path="url(#c-${who})">
       <g transform="translate(28 39) scale(.69 .62)">${stitches(SOCK_ROWS[who], colors)}</g>
-      <path d="M26 122q26 2 36 40H20zM90 160q-2 -26 20 -46l20 20v30z" fill="${who === 'joona' ? '#d42a2f' : '#fff'}"/>
+      <path d="M26 122q26 2 36 40H20zM90 160q-2 -26 20 -46l20 20v30z" fill="${who === 'konsta' ? '#d42a2f' : '#fff'}"/>
       <path d="M26 34h10v66q0 30 26 58H26z" fill="#0002"/>
     </g>
     <rect x="19" y="14" width="80" height="25" rx="9" fill="#fff"/><path d="M27 32h64" stroke="#d9dfe6" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>
   </svg>`;
 }
 
-// Konstan koneen koristeet: pallo, tähti ja kuusi eroavat myös muodoltaan
+// Joonan koneen koristeet: pallo, tähti ja kuusi eroavat myös muodoltaan
 const DECOR = {
   p: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4v14" stroke="#8a6a1c" stroke-width="5"/><rect x="40" y="13" width="20" height="13" rx="3" fill="#d9a92c"/><circle cx="50" cy="59" r="36" fill="#d42a2f"/><path d="M50 23a36 36 0 0 1 0 72q26 -34 0 -72z" fill="#ae1c26"/><path d="M15 53q35 16 70 0v12q-35 16 -70 0z" fill="#fff"/></svg>',
   t: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l14 30 33 4-24 23 6 33-29-16-29 16 6-33L3 38l33-4z" fill="#f5b81f"/><path d="M50 4l14 30 33 4-24 23 6 33-29-16z" fill="#d9970c"/></svg>',

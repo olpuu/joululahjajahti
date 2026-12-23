@@ -4,7 +4,7 @@
   const LETTERS = [
     { text: 'MIKÄ ON PUNAINEN JA KULKEE YLÖS JA ALAS? JOULUPUKKI HISSISSÄ.', given: 'AKN' },
     { text: 'MITÄ LUMIUKKO TEKEE KAUPASSA? ETSII ITSELLEEN UUTTA NENÄÄ.', given: 'ES' },
-    { text: `LAHJAT EIVÄT OLE PUKIN EIVÄTKÄ TONTTUJEN. NE OVAT ${WORDS.peetu}.`, given: 'T' }
+    { text: `ISÄ NAUROI: KENEN KUUSI ON NOIN VINO? ÄITI VASTASI: ${WORDS.peetu}.`, given: 'T' }
   ];
   const ABC = [...'ABCDEFGHIJKLMNOPRSTUVYÄÖ'];
   const isLetter = c => ABC.includes(c);

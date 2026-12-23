@@ -1,19 +1,19 @@
 // ---------------------------------------------------------------------------
 // ASETUKSET: vaihda sanat ja viimeinen vihje tästä.
-// Peetun sana päättää salakirjeen lauseen "Ne ovat ...", joten sen on sovittava siihen.
+// Peetun sana on viimeisen salakirjeen vitsin loppu ("Kenen kuusi on noin vino?"), joten sen on sovittava siihen.
 // ---------------------------------------------------------------------------
 const WORDS = { konsta: 'MISSÄ', peetu: 'MEIDÄN', joona: 'LAHJAT' };
 const FINAL_URL = 'https://tinyurl.com/missa-meidan-lahjat';
 
 const PLAYERS = [
-  { id: 'konsta', name: 'Konsta', game: 'Oikukas kone' },
+  { id: 'konsta', name: 'Konsta', game: 'Tonttuetsivä' },
   { id: 'peetu', name: 'Peetu', game: 'Salakirje' },
-  { id: 'joona', name: 'Joona', game: 'Tonttuetsivä' }
+  { id: 'joona', name: 'Joona', game: 'Oikukas kone' }
 ];
 const $ = id => document.getElementById(id);
 
 // Eteneminen säilyy, vaikka sivun lataisi uudelleen
-const STORE = 'lahjajahti-2026c';
+const STORE = 'lahjajahti-2026d';
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { /* selain ei salli tallennusta */ }
 function save() {
@@ -25,9 +25,15 @@ function setLevel(id, level) { progress[id] = level; save(); }
 
 const games = {}; // id -> { levels, start }
 
+// Kun yksi tehtävä on ratkaistu, muut lukittuvat tällä laitteella
+const isDone = id => levelOf(id) >= games[id].levels;
+const isLocked = id => !isDone(id) && PLAYERS.some(p => isDone(p.id));
+
 // Selaimen takaisin-painike toimii, koska näkymä on osoitteen lopussa
 function route() {
-  const id = ['konsta', 'peetu', 'joona', 'sanat'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'koti';
+  const wanted = location.hash.slice(1);
+  const open = wanted === 'sanat' || (games[wanted] && !isLocked(wanted));
+  const id = open ? wanted : 'koti';
   document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
   document.body.style.background = getComputedStyle($(id)).backgroundColor;
   scrollTo(0, 0);
@@ -37,7 +43,7 @@ function route() {
 addEventListener('hashchange', route);
 
 function openGame(id) {
-  const done = levelOf(id) >= games[id].levels;
+  const done = isDone(id);
   const screen = $(id);
   screen.querySelector('.play').hidden = done;
   screen.querySelector('.result').innerHTML = '';
@@ -48,7 +54,7 @@ function openGame(id) {
 function levelDone(id, text, detail = '') {
   setLevel(id, levelOf(id) + 1);
   confetti();
-  if (levelOf(id) >= games[id].levels) {
+  if (isDone(id)) {
     $(id).querySelector('.play').hidden = true;
     showWord(id);
   } else {
@@ -67,27 +73,25 @@ function showWord(id) {
 }
 
 function renderHome() {
+  const solved = PLAYERS.some(p => isDone(p.id));
+  $('home-lead').textContent = solved
+    ? 'Tehtäväsi on ratkaistu, joten muut sukat ovat lukossa. Kun kaikilla on sana, yhdistäkää ne.'
+    : 'Lahjat on piilotettu. Avaa oma sukkasi ja ratkaise sen tehtävä, niin saat yhden sanan. Kolmella sanalla selviää, missä lahjat ovat.';
   $('socks').innerHTML = PLAYERS.map(p => {
-    const done = levelOf(p.id) >= games[p.id].levels;
-    return `<a class="sock" href="#${p.id}">${sockSvg(p.id, done)}${p.name}<small>${done ? 'Ratkaistu' : p.game}</small></a>`;
+    const inside = `${sockSvg(p.id, isDone(p.id))}${p.name}<small>${isDone(p.id) ? 'Ratkaistu' : isLocked(p.id) ? 'Lukossa' : p.game}</small>`;
+    return isLocked(p.id) ? `<div class="sock locked">${inside}</div>` : `<a class="sock" href="#${p.id}">${inside}</a>`;
   }).join('');
-  $('reset-all').textContent = 'Aloita koko jahti alusta';
 }
 
-$('reset-all').onclick = e => {
-  if (e.target.dataset.sure) {
-    delete e.target.dataset.sure;
-    progress = {};
-    save();
-    renderHome();
-  } else {
-    e.target.dataset.sure = '1';
-    e.target.textContent = 'Napauta uudelleen, niin kaikki nollautuu';
-    setTimeout(() => {
-      delete e.target.dataset.sure;
-      e.target.textContent = 'Aloita koko jahti alusta';
-    }, 4000);
-  }
+// Aikuisen nollaus: viisi nopeaa napautusta etusivun otsikkoon
+let taps = [];
+$('title').onclick = () => {
+  taps = [...taps, Date.now()].filter(t => Date.now() - t < 2500);
+  if (taps.length < 5) return;
+  taps = [];
+  progress = {};
+  save();
+  renderHome();
 };
 
 // Sanojen yhdistäminen. Pisteillä ei ole väliä: MISSA kelpaa siinä missä MISSÄ.
