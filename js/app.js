@@ -2,7 +2,7 @@
 // ASETUKSET: vaihda sanat ja viimeinen vihje tästä.
 // ---------------------------------------------------------------------------
 const WORDS = { konsta: 'MISSÄ', peetu: 'MEIDÄN', joona: 'LAHJAT' };
-const FINAL_URL = 'https://tinyurl.com/missa-meidan-lahjat';
+const FINAL_URL = 'https://tinyurl.com/missa-meidan-lahjat-2026';
 
 const PLAYERS = [
   { id: 'konsta', name: 'Konsta', game: 'Tonttuetsivä' },
